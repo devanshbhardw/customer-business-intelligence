@@ -1,0 +1,130 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.2.0/schema.json",
+  "name": "15d9eaab56245e371780",
+  "position": {
+    "x": 852,
+    "y": 80,
+    "z": 3000,
+    "height": 300,
+    "width": 408,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Monthly Forecast"
+                    }
+                  },
+                  "Property": "Month"
+                }
+              },
+              "queryRef": "Monthly Forecast.Month",
+              "nativeQueryRef": "Month"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Monthly Forecast"
+                    }
+                  },
+                  "Property": "Metric"
+                }
+              },
+              "queryRef": "Monthly Forecast.Metric",
+              "nativeQueryRef": "Metric"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Monthly Forecast"
+                    }
+                  },
+                  "Property": "Forecast"
+                }
+              },
+              "queryRef": "Monthly Forecast.Forecast",
+              "nativeQueryRef": "Forecast"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Monthly Forecast"
+                    }
+                  },
+                  "Property": "Lower"
+                }
+              },
+              "queryRef": "Monthly Forecast.Lower",
+              "nativeQueryRef": "Lower"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Monthly Forecast"
+                    }
+                  },
+                  "Property": "Upper"
+                }
+              },
+              "queryRef": "Monthly Forecast.Upper",
+              "nativeQueryRef": "Upper"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Monthly Forecast"
+                    }
+                  },
+                  "Property": "YoY Growth"
+                }
+              },
+              "queryRef": "Monthly Forecast.YoY Growth",
+              "nativeQueryRef": "YoY Growth"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Monthly forecast'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

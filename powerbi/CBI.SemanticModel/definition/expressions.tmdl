@@ -1,0 +1,6 @@
+/// Folder that contains the CSV files (the 'data' folder next to CBI.pbip).
+/// Change it in Power BI Desktop: Home > Transform data > Edit parameters.
+expression DataFolder = "C:\CBI\powerbi\data" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
+	lineageTag: cd039fba-a985-578f-b70f-f8e6ec948ede
+
+	annotation PBI_ResultType = Text

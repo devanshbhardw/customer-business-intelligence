@@ -1,0 +1,95 @@
+/// Monthly forecast for Sep-Nov 2018 (revenue in R$, orders in count).
+table 'Monthly Forecast'
+	lineageTag: 7d679a77-1470-523a-9bd7-0358ca382ef8
+
+	column Month
+		dataType: string
+		lineageTag: 7b3581e2-05b3-5eb2-b569-652617233a8b
+		summarizeBy: none
+		sourceColumn: Month
+
+		annotation SummarizationSetBy = Automatic
+
+	column Metric
+		dataType: string
+		lineageTag: fc475720-bfed-5f79-9d3f-e29059a709a6
+		summarizeBy: none
+		sourceColumn: Metric
+
+		annotation SummarizationSetBy = Automatic
+
+	column Forecast
+		dataType: double
+		formatString: #,0
+		lineageTag: 25553bba-72f9-5dbf-90ac-00c0f85fa0d2
+		summarizeBy: none
+		sourceColumn: Forecast
+
+		annotation SummarizationSetBy = Automatic
+
+	column Lower
+		dataType: double
+		formatString: #,0
+		lineageTag: 76654ce3-20a9-5f4c-bf84-731e30c11524
+		summarizeBy: none
+		sourceColumn: Lower
+
+		annotation SummarizationSetBy = Automatic
+
+	column Upper
+		dataType: double
+		formatString: #,0
+		lineageTag: 3277363a-47d3-5a7a-81d9-3e2889eeaa0c
+		summarizeBy: none
+		sourceColumn: Upper
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Same Month Last Year'
+		dataType: double
+		formatString: #,0
+		lineageTag: 1dcf0b10-6e0a-512f-96bb-366296dbc5a4
+		summarizeBy: none
+		sourceColumn: Same Month Last Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'YoY Growth'
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 2137b75f-aea7-5383-8a28-91f5d766b9e8
+		summarizeBy: none
+		sourceColumn: YoY Growth
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Run-rate Scenario'
+		dataType: double
+		formatString: #,0
+		lineageTag: 223b3279-db44-5381-85c6-01e143238c11
+		summarizeBy: none
+		sourceColumn: Run-rate Scenario
+
+		annotation SummarizationSetBy = Automatic
+
+	column Model
+		dataType: string
+		lineageTag: 7f51081e-bd16-50fe-a55d-d1fd577ea9eb
+		summarizeBy: none
+		sourceColumn: Model
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Monthly Forecast' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(Text.TrimEnd(DataFolder, "\") & "\monthly_forecast.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Blanks = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, {"Month", "Metric", "Forecast", "Lower", "Upper", "Same Month Last Year", "YoY Growth", "Run-rate Scenario", "Model"}),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"Month", type text}, {"Metric", type text}, {"Forecast", type number}, {"Lower", type number}, {"Upper", type number}, {"Same Month Last Year", type number}, {"YoY Growth", type number}, {"Run-rate Scenario", type number}, {"Model", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+	annotation PBI_NavigationStepName = Navigation

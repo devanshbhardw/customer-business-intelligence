@@ -1,0 +1,118 @@
+/// Daily revenue & orders: actuals and the forecast to 2018-11-30 with a 90% range.
+table 'Sales Forecast'
+	lineageTag: 130af944-8678-51b2-954e-d04804f627cd
+
+	/// Actual revenue in the forecast table.
+	measure 'Actual Revenue (daily)' = CALCULATE(SUM('Sales Forecast'[Actual]), 'Sales Forecast'[Metric] = "revenue")
+		formatString: \R$ #,0
+		displayFolder: Forecast
+		lineageTag: 67534316-2ec7-587e-ae51-ee4df631a9e3
+
+	/// Forecast revenue (future dates only).
+	measure 'Forecast Revenue' = CALCULATE(SUM('Sales Forecast'[Forecast]), 'Sales Forecast'[Metric] = "revenue", 'Sales Forecast'[Is Forecast] = TRUE())
+		formatString: \R$ #,0
+		displayFolder: Forecast
+		lineageTag: 501b1041-ad40-5a6c-8472-b33d8f81d233
+
+	/// Lower bound of the 90% range.
+	measure 'Forecast Revenue Lower' = CALCULATE(SUM('Sales Forecast'[Lower]), 'Sales Forecast'[Metric] = "revenue", 'Sales Forecast'[Is Forecast] = TRUE())
+		formatString: \R$ #,0
+		displayFolder: Forecast
+		lineageTag: c41d58f1-129c-585a-aaa6-b6eace9b0602
+
+	/// Upper bound of the 90% range.
+	measure 'Forecast Revenue Upper' = CALCULATE(SUM('Sales Forecast'[Upper]), 'Sales Forecast'[Metric] = "revenue", 'Sales Forecast'[Is Forecast] = TRUE())
+		formatString: \R$ #,0
+		displayFolder: Forecast
+		lineageTag: 106f3171-cf4c-53c9-b976-051a6bde0e2d
+
+	/// Forecast orders (future dates only).
+	measure 'Forecast Orders' = CALCULATE(SUM('Sales Forecast'[Forecast]), 'Sales Forecast'[Metric] = "orders", 'Sales Forecast'[Is Forecast] = TRUE())
+		formatString: #,0
+		displayFolder: Forecast
+		lineageTag: c54bc08d-e0fb-5b0b-9217-37bcaf46744f
+
+	column Date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		isHidden
+		lineageTag: 4c443714-f596-5fe8-8d29-b7f86011b15a
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = Automatic
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Metric
+		dataType: string
+		lineageTag: 73794952-1bbc-5bf6-9d0c-7342b9e703c9
+		summarizeBy: none
+		sourceColumn: Metric
+
+		annotation SummarizationSetBy = Automatic
+
+	column Actual
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 4c4b55eb-9b1f-5dbe-a9b5-8241b5c33a5e
+		summarizeBy: sum
+		sourceColumn: Actual
+
+		annotation SummarizationSetBy = Automatic
+
+	column Forecast
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 0c055947-dbba-5061-8411-8b3e9030a0b3
+		summarizeBy: sum
+		sourceColumn: Forecast
+
+		annotation SummarizationSetBy = Automatic
+
+	column Lower
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 327cedac-be23-588b-acdc-950c42694a25
+		summarizeBy: sum
+		sourceColumn: Lower
+
+		annotation SummarizationSetBy = Automatic
+
+	column Upper
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 3ac364b0-92d6-5297-a059-b2b1803a4124
+		summarizeBy: sum
+		sourceColumn: Upper
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Is Forecast'
+		dataType: boolean
+		lineageTag: 95810f09-9812-5fae-a24d-3f9c5d011eca
+		summarizeBy: none
+		sourceColumn: Is Forecast
+
+		annotation SummarizationSetBy = Automatic
+
+	column Model
+		dataType: string
+		lineageTag: c4422976-4c66-5e69-bc77-61c0e4377c25
+		summarizeBy: none
+		sourceColumn: Model
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Sales Forecast' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(Text.TrimEnd(DataFolder, "\") & "\sales_forecast.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Blanks = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, {"Date", "Metric", "Actual", "Forecast", "Lower", "Upper", "Is Forecast", "Model"}),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"Date", type date}, {"Metric", type text}, {"Actual", type number}, {"Forecast", type number}, {"Lower", type number}, {"Upper", type number}, {"Is Forecast", type logical}, {"Model", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+	annotation PBI_NavigationStepName = Navigation

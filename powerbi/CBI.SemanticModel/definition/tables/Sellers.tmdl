@@ -1,0 +1,41 @@
+/// Marketplace sellers (not linked to Regions on purpose: one region path per fact keeps filters unambiguous).
+table Sellers
+	lineageTag: 86b52fd1-5ad3-599f-b65a-e730ab1aa15d
+
+	column 'Seller ID'
+		dataType: string
+		lineageTag: 97592924-4f6d-5dd0-954a-5133b62b354b
+		summarizeBy: none
+		sourceColumn: Seller ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Seller City'
+		dataType: string
+		lineageTag: a06cfec3-9472-5a98-9643-aee2645c9574
+		summarizeBy: none
+		sourceColumn: Seller City
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Seller State'
+		dataType: string
+		lineageTag: 45d96c60-5a8c-5869-8c31-a25a1a5b6698
+		summarizeBy: none
+		sourceColumn: Seller State
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Sellers = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(Text.TrimEnd(DataFolder, "\") & "\sellers.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Blanks = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, {"Seller ID", "Seller City", "Seller State"}),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"Seller ID", type text}, {"Seller City", type text}, {"Seller State", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+	annotation PBI_NavigationStepName = Navigation

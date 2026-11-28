@@ -1,0 +1,98 @@
+/// (synthetic) Website sessions per day, device and channel.
+table 'Web Sessions'
+	lineageTag: a5d32bf8-d6d4-5264-b604-022a0dee543b
+
+	/// (synthetic) Website sessions.
+	measure 'Total Sessions' = SUM('Web Sessions'[Sessions])
+		formatString: #,0
+		displayFolder: Web (synthetic)
+		lineageTag: 6c514cba-0742-543e-abe0-c4314d9d4a99
+
+	/// (synthetic) Sessions with an add-to-cart.
+	measure 'Add-to-Cart %' = DIVIDE(SUM('Web Sessions'[Added to Cart]), [Total Sessions])
+		formatString: 0.0%
+		displayFolder: Web (synthetic)
+		lineageTag: 33d9ae9b-8792-5ac3-bbe7-7c81a0afc20e
+
+	/// (synthetic) Sessions that ended in an order.
+	measure 'Conversion %' = DIVIDE(SUM('Web Sessions'[Converted]), [Total Sessions])
+		formatString: 0.00%
+		displayFolder: Web (synthetic)
+		lineageTag: 26d0e393-e7e5-51e2-beef-402966520be9
+
+	column Date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		isHidden
+		lineageTag: 9c8aea02-1300-533e-854f-10db408f2e57
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = Automatic
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Device
+		dataType: string
+		lineageTag: 8970b342-5302-587b-9217-b66b6a72e77b
+		summarizeBy: none
+		sourceColumn: Device
+
+		annotation SummarizationSetBy = Automatic
+
+	column Channel
+		dataType: string
+		lineageTag: facc7e58-8680-58bf-bf7c-0f423b7633a6
+		summarizeBy: none
+		sourceColumn: Channel
+
+		annotation SummarizationSetBy = Automatic
+
+	column Sessions
+		dataType: int64
+		formatString: #,0
+		lineageTag: dace718a-5c04-5444-83e2-6e9185b504a1
+		summarizeBy: sum
+		sourceColumn: Sessions
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Pages Viewed'
+		dataType: int64
+		formatString: #,0
+		lineageTag: 2c0cec47-efdd-55eb-a723-ec3a9f0c6a4f
+		summarizeBy: sum
+		sourceColumn: Pages Viewed
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Added to Cart'
+		dataType: int64
+		formatString: #,0
+		lineageTag: cbe36bc5-88c6-53a5-bd03-6b1f21633ae5
+		summarizeBy: sum
+		sourceColumn: Added to Cart
+
+		annotation SummarizationSetBy = Automatic
+
+	column Converted
+		dataType: int64
+		formatString: #,0
+		lineageTag: 1d45a29f-07c1-5951-9cde-3be24bc4d620
+		summarizeBy: sum
+		sourceColumn: Converted
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Web Sessions' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(Text.TrimEnd(DataFolder, "\") & "\web_sessions.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Blanks = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, {"Date", "Device", "Channel", "Sessions", "Pages Viewed", "Added to Cart", "Converted"}),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"Date", type date}, {"Device", type text}, {"Channel", type text}, {"Sessions", Int64.Type}, {"Pages Viewed", Int64.Type}, {"Added to Cart", Int64.Type}, {"Converted", Int64.Type}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+	annotation PBI_NavigationStepName = Navigation

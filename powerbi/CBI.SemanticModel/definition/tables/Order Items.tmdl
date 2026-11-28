@@ -1,0 +1,121 @@
+/// One row per item of a completed order. Use these measures for product / category / seller analysis.
+table 'Order Items'
+	lineageTag: 0dc95d29-d0ed-5209-a81c-788cfd38bbe0
+
+	/// Items sold (one row per unit).
+	measure 'Units Sold' = COUNTROWS('Order Items')
+		formatString: #,0
+		displayFolder: Products
+		lineageTag: fa3944d2-02e3-5f7a-8ef0-f5c9c14d9d26
+
+	/// Product revenue (price only) - use with Products / Sellers.
+	measure 'Item Revenue' = SUM('Order Items'[Price])
+		formatString: \R$ #,0
+		displayFolder: Products
+		lineageTag: af64950f-f7bc-58e6-bbe9-119efde371fb
+
+	/// (synthetic cost) Gross profit of the items.
+	measure 'Item Profit' = SUM('Order Items'[Item Gross Profit])
+		formatString: \R$ #,0
+		displayFolder: Products
+		lineageTag: fd046f94-f3ad-5f9c-a8b0-5fe1822faf34
+
+	/// (synthetic cost) Item gross profit / item revenue.
+	measure 'Item Margin %' = DIVIDE([Item Profit], [Item Revenue])
+		formatString: 0.0%
+		displayFolder: Products
+		lineageTag: 81be0835-b15b-5c4e-9902-5aeaa4877177
+
+	/// Average item price.
+	measure 'Avg Price' = AVERAGE('Order Items'[Price])
+		formatString: \R$ #,0.00
+		displayFolder: Products
+		lineageTag: bc4a22cd-9b06-56eb-b0af-1087d0bbe172
+
+	column 'Order ID'
+		dataType: string
+		isHidden
+		lineageTag: 37ecc264-9100-5e3a-9d21-22c0348051bb
+		summarizeBy: none
+		sourceColumn: Order ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Item No'
+		dataType: int64
+		formatString: #,0
+		lineageTag: 00204e23-e429-5991-a3c5-3eb4b2061906
+		summarizeBy: none
+		sourceColumn: Item No
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Product ID'
+		dataType: string
+		isHidden
+		lineageTag: 3c9c76d3-366e-5824-90fe-4213e6262b1a
+		summarizeBy: none
+		sourceColumn: Product ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Seller ID'
+		dataType: string
+		isHidden
+		lineageTag: d9f3b1c8-6b7f-5bc6-b7ba-dfc1a794106b
+		summarizeBy: none
+		sourceColumn: Seller ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Price
+		dataType: double
+		formatString: \R$ #,0.00
+		lineageTag: 80e52ef2-0cc4-545e-bdd6-ccc62a888181
+		summarizeBy: sum
+		sourceColumn: Price
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Item Freight'
+		dataType: double
+		formatString: \R$ #,0.00
+		lineageTag: 2f930868-d37b-555b-9fbe-8ea086d21d09
+		summarizeBy: sum
+		sourceColumn: Item Freight
+
+		annotation SummarizationSetBy = Automatic
+
+	/// (synthetic)
+	column 'Unit Cost'
+		dataType: double
+		formatString: \R$ #,0.00
+		lineageTag: 2b4ac585-d385-56d4-a5f7-2774fd8bcfc9
+		summarizeBy: sum
+		sourceColumn: Unit Cost
+
+		annotation SummarizationSetBy = Automatic
+
+	/// (synthetic cost)
+	column 'Item Gross Profit'
+		dataType: double
+		formatString: \R$ #,0.00
+		lineageTag: 98224d8b-8375-524f-8b92-c4f00e1d62b7
+		summarizeBy: sum
+		sourceColumn: Item Gross Profit
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Order Items' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(Text.TrimEnd(DataFolder, "\") & "\order_items.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Blanks = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, {"Order ID", "Item No", "Product ID", "Seller ID", "Price", "Item Freight", "Unit Cost", "Item Gross Profit"}),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"Order ID", type text}, {"Item No", Int64.Type}, {"Product ID", type text}, {"Seller ID", type text}, {"Price", type number}, {"Item Freight", type number}, {"Unit Cost", type number}, {"Item Gross Profit", type number}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+	annotation PBI_NavigationStepName = Navigation

@@ -1,0 +1,60 @@
+/// Top 100 products expected to have high demand in the next 13 weeks.
+table 'Product Demand'
+	lineageTag: cbfa5300-6541-52f9-914d-940e1cb83831
+
+	column 'Product Name'
+		dataType: string
+		lineageTag: 0e786aa2-6e3d-5bd5-ab79-461c6ed9274d
+		summarizeBy: none
+		sourceColumn: Product Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Category
+		dataType: string
+		lineageTag: 2c38149f-70cc-509a-af54-93aacf815cac
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Share of Category'
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 589d0ee8-a668-54cc-9bc0-befee540265a
+		summarizeBy: none
+		sourceColumn: Share of Category
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Units Last 13w'
+		dataType: int64
+		formatString: #,0
+		lineageTag: 8b25aa3b-aa8d-54f1-a5f1-0a8d476aa28a
+		summarizeBy: none
+		sourceColumn: Units Last 13w
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Units Next 13w'
+		dataType: double
+		formatString: #,0
+		lineageTag: ec90752d-ba4c-5379-a2bc-dfc22a189f9e
+		summarizeBy: none
+		sourceColumn: Units Next 13w
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Product Demand' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(Text.TrimEnd(DataFolder, "\") & "\product_demand.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Blanks = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, {"Product Name", "Category", "Share of Category", "Units Last 13w", "Units Next 13w"}),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"Product Name", type text}, {"Category", type text}, {"Share of Category", type number}, {"Units Last 13w", Int64.Type}, {"Units Next 13w", type number}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+	annotation PBI_NavigationStepName = Navigation

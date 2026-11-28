@@ -1,0 +1,259 @@
+/// Completed orders in the analysis period (2017-01-01 .. 2018-08-31). Same rows as analytics.orders_completed.
+table Orders
+	lineageTag: 81aa818d-5e09-5c8b-89dd-ef60b2acb734
+
+	/// Item price + freight of completed orders.
+	measure Revenue = SUM(Orders[Order Value])
+		formatString: \R$ #,0
+		displayFolder: Sales
+		lineageTag: ce8aa344-1907-5455-8393-c3f8aeb50ddd
+
+	/// Item price only (no freight).
+	measure 'Product Revenue' = SUM(Orders[Product Value])
+		formatString: \R$ #,0
+		displayFolder: Sales
+		lineageTag: e577e816-0c22-5417-9f64-e167d81553c5
+
+	/// (synthetic cost) Product revenue minus product cost.
+	measure 'Total Gross Profit' = SUM(Orders[Gross Profit])
+		formatString: \R$ #,0
+		displayFolder: Sales
+		lineageTag: ad617250-57eb-5bbb-8724-76cc74bed46f
+
+	/// (synthetic cost) Gross profit / product revenue.
+	measure 'Gross Margin %' = DIVIDE([Total Gross Profit], [Product Revenue])
+		formatString: 0.0%
+		displayFolder: Sales
+		lineageTag: 1c42541a-ae6c-5b31-8378-0a64af1519a7
+
+	/// Number of completed orders.
+	measure 'Order Count' = COUNTROWS(Orders)
+		formatString: #,0
+		displayFolder: Sales
+		lineageTag: 77631d90-22b2-57d8-8569-3a0a40c0a30b
+
+	/// Distinct customers who ordered.
+	measure 'Buying Customers' = DISTINCTCOUNT(Orders[Customer Key])
+		formatString: #,0
+		displayFolder: Sales
+		lineageTag: 2d77cc7d-23c7-536d-97a3-bd5efe7513e8
+
+	/// Revenue / orders.
+	measure 'Avg Order Value' = DIVIDE([Revenue], [Order Count])
+		formatString: \R$ #,0.00
+		displayFolder: Sales
+		lineageTag: d979a69d-73c0-54d5-ab31-3075db878846
+
+	/// Units sold.
+	measure 'Items Sold' = SUM(Orders[Items])
+		formatString: #,0
+		displayFolder: Sales
+		lineageTag: 9048aaa0-1a85-5b52-be86-e21689084865
+
+	/// Share of customers with more than one order in the current filter.
+	measure 'Repeat Customer %' =
+			VAR cust = VALUES(Orders[Customer Key])
+			VAR repeaters = COUNTROWS(FILTER(cust, CALCULATE(COUNTROWS(Orders)) > 1))
+			RETURN DIVIDE(repeaters, COUNTROWS(cust))
+		formatString: 0.00%
+		displayFolder: Customers
+		lineageTag: 20fa0874-5c70-5152-a62b-e59df513c33b
+
+	/// Average star rating (1-5) of orders.
+	measure 'Avg Review Score' = AVERAGE(Orders[Review Score])
+		formatString: 0.00
+		displayFolder: Service
+		lineageTag: d93044e8-a1a9-54e8-a80a-4829d6d0c18a
+
+	/// Delivered orders that arrived after the estimated date.
+	measure 'Late Delivery %' = AVERAGE(Orders[Late Flag])
+		formatString: 0.0%
+		displayFolder: Service
+		lineageTag: 92dc54d8-b54b-5c61-9ae4-3a0c96fe306c
+
+	/// Days from purchase to delivery.
+	measure 'Avg Delivery Days' = AVERAGE(Orders[Delivery Days])
+		formatString: 0.0
+		displayFolder: Service
+		lineageTag: 50057652-f58a-5abd-99c7-ba6157c746fd
+
+	/// Revenue in the same period one year earlier.
+	measure 'Revenue LY' = CALCULATE([Revenue], SAMEPERIODLASTYEAR('Date'[Date]))
+		formatString: \R$ #,0
+		displayFolder: Time intelligence
+		lineageTag: ee6e6773-68d8-521d-9958-8257e53bfc63
+
+	/// Growth vs the same period last year.
+	measure 'Revenue YoY %' = DIVIDE([Revenue] - [Revenue LY], [Revenue LY])
+		formatString: 0.0%
+		displayFolder: Time intelligence
+		lineageTag: 46f7cb10-6aed-5e4f-842e-4b2648c9172f
+
+	/// Revenue in the previous month.
+	measure 'Revenue PM' = CALCULATE([Revenue], DATEADD('Date'[Date], -1, MONTH))
+		formatString: \R$ #,0
+		displayFolder: Time intelligence
+		lineageTag: a70ad657-bd6b-53ee-99d1-ba2ff45cef2c
+
+	/// Growth vs the previous month.
+	measure 'Revenue MoM %' = DIVIDE([Revenue] - [Revenue PM], [Revenue PM])
+		formatString: 0.0%
+		displayFolder: Time intelligence
+		lineageTag: d010ceca-9707-51fa-8aac-bc4b1ba2fbdb
+
+	/// Year-to-date revenue.
+	measure 'Revenue YTD' = TOTALYTD([Revenue], 'Date'[Date])
+		formatString: \R$ #,0
+		displayFolder: Time intelligence
+		lineageTag: 37a36e0a-9e6f-5513-9c82-169a326f07a6
+
+	column 'Order ID'
+		dataType: string
+		lineageTag: 3e5e09c0-2570-5955-b0cd-c44b22d89520
+		summarizeBy: none
+		sourceColumn: Order ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Customer Key'
+		dataType: string
+		isHidden
+		lineageTag: 358c7a90-daa8-5b5d-98d6-4da2062838f5
+		summarizeBy: none
+		sourceColumn: Customer Key
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Purchase Date'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 9ca2b7f3-c2cc-514a-ba9d-9f85c9356acb
+		summarizeBy: none
+		sourceColumn: Purchase Date
+
+		annotation SummarizationSetBy = Automatic
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Purchase Hour'
+		dataType: int64
+		formatString: #,0
+		lineageTag: 8b99ca27-5a11-5843-b272-784d3ba11682
+		summarizeBy: none
+		sourceColumn: Purchase Hour
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Order Status'
+		dataType: string
+		lineageTag: d7cea32c-900f-5afa-818d-fb500d93de67
+		summarizeBy: none
+		sourceColumn: Order Status
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Payment Type'
+		dataType: string
+		lineageTag: 43c84add-ac4e-5714-8696-c676f38fd381
+		summarizeBy: none
+		sourceColumn: Payment Type
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Delivery Days'
+		dataType: double
+		formatString: 0.0
+		lineageTag: acdf9d22-9486-5e71-83a9-ba5e46854dcf
+		summarizeBy: none
+		sourceColumn: Delivery Days
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Delay Days'
+		dataType: double
+		formatString: 0.0
+		lineageTag: c89e6917-e17a-58a6-bfbf-39209b826316
+		summarizeBy: none
+		sourceColumn: Delay Days
+
+		annotation SummarizationSetBy = Automatic
+
+	/// 1 = delivered after the estimated date, blank = not delivered.
+	column 'Late Flag'
+		dataType: int64
+		formatString: #,0
+		isHidden
+		lineageTag: 7e91acf3-fe5b-5e0c-82ab-e3a9f7995548
+		summarizeBy: none
+		sourceColumn: Late Flag
+
+		annotation SummarizationSetBy = Automatic
+
+	column Items
+		dataType: int64
+		formatString: #,0
+		lineageTag: bbfb548c-687f-5684-af7d-769d1c81ff93
+		summarizeBy: sum
+		sourceColumn: Items
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Product Value'
+		dataType: double
+		formatString: \R$ #,0.00
+		lineageTag: 1bd0b1cf-f80d-5592-8d22-ccf60b048f66
+		summarizeBy: sum
+		sourceColumn: Product Value
+
+		annotation SummarizationSetBy = Automatic
+
+	column Freight
+		dataType: double
+		formatString: \R$ #,0.00
+		lineageTag: 74892441-059c-51b1-bb1f-f583e527ca5d
+		summarizeBy: sum
+		sourceColumn: Freight
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Item price + freight (= revenue).
+	column 'Order Value'
+		dataType: double
+		formatString: \R$ #,0.00
+		lineageTag: 9697bbb8-a288-5849-9a23-d0bdbeff940a
+		summarizeBy: sum
+		sourceColumn: Order Value
+
+		annotation SummarizationSetBy = Automatic
+
+	/// (synthetic cost) product value - unit costs.
+	column 'Gross Profit'
+		dataType: double
+		formatString: \R$ #,0.00
+		lineageTag: bcd12ca9-c601-56e1-b531-4ed72e01dbfb
+		summarizeBy: sum
+		sourceColumn: Gross Profit
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Review Score'
+		dataType: int64
+		formatString: #,0
+		lineageTag: 4b200db5-22fb-5567-b973-7b65e37e2427
+		summarizeBy: none
+		sourceColumn: Review Score
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Orders = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(Text.TrimEnd(DataFolder, "\") & "\orders.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Blanks = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, {"Order ID", "Customer Key", "Purchase Date", "Purchase Hour", "Order Status", "Payment Type", "Delivery Days", "Delay Days", "Late Flag", "Items", "Product Value", "Freight", "Order Value", "Gross Profit", "Review Score"}),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"Order ID", type text}, {"Customer Key", type text}, {"Purchase Date", type date}, {"Purchase Hour", Int64.Type}, {"Order Status", type text}, {"Payment Type", type text}, {"Delivery Days", type number}, {"Delay Days", type number}, {"Late Flag", Int64.Type}, {"Items", Int64.Type}, {"Product Value", type number}, {"Freight", type number}, {"Order Value", type number}, {"Gross Profit", type number}, {"Review Score", Int64.Type}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+	annotation PBI_NavigationStepName = Navigation

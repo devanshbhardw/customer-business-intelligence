@@ -1,0 +1,41 @@
+/// 27 Brazilian states and their 5 macro-regions.
+table Regions
+	lineageTag: 2c71f4ac-a3fc-59e2-82fc-11666be3279d
+
+	column 'State Code'
+		dataType: string
+		lineageTag: a485aa51-eb3b-558f-8e49-345cbe841c4b
+		summarizeBy: none
+		sourceColumn: State Code
+
+		annotation SummarizationSetBy = Automatic
+
+	column State
+		dataType: string
+		lineageTag: 5891e4a0-f4b1-5a99-abbb-7d2fdd39b6c9
+		summarizeBy: none
+		sourceColumn: State
+
+		annotation SummarizationSetBy = Automatic
+
+	column Region
+		dataType: string
+		lineageTag: ca96c8f2-45ab-5ebf-920b-0ff06bead3db
+		summarizeBy: none
+		sourceColumn: Region
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Regions = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(Text.TrimEnd(DataFolder, "\") & "\regions.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Blanks = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, {"State Code", "State", "Region"}),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"State Code", type text}, {"State", type text}, {"Region", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+	annotation PBI_NavigationStepName = Navigation

@@ -1,0 +1,59 @@
+relationship 985d54b6-c91e-54de-ab04-3759d10e197b
+	fromColumn: Orders.'Purchase Date'
+	toColumn: Date.Date
+
+relationship 6879c9de-1c86-5d02-971b-d43db80d6502
+	fromColumn: Orders.'Customer Key'
+	toColumn: Customers.'Customer Key'
+
+relationship 43b74b60-b2ea-5dbc-8c8d-28bd21224135
+	fromColumn: Customers.'State Code'
+	toColumn: Regions.'State Code'
+
+relationship ba2c41c6-0da6-53ef-8841-b5a760c31a58
+	fromColumn: Customers.Cluster
+	toColumn: 'Segment Profiles'.Cluster
+
+relationship e6c397c7-467e-55ad-ad69-47055bd9af42
+	fromColumn: 'Order Items'.'Order ID'
+	toColumn: Orders.'Order ID'
+
+relationship 88832805-cceb-5659-ad2c-45d2db5fd344
+	fromColumn: 'Order Items'.'Product ID'
+	toColumn: Products.'Product ID'
+
+relationship 85634dc5-f90e-5164-9cf4-2584a9beea64
+	fromColumn: 'Order Items'.'Seller ID'
+	toColumn: Sellers.'Seller ID'
+
+relationship ee8fbc6f-eaa4-551c-8d00-f52864110dad
+	fromColumn: Payments.'Order ID'
+	toColumn: Orders.'Order ID'
+
+relationship fed654fe-136f-5dc7-a194-ac736ee032f2
+	fromColumn: Returns.'Order ID'
+	toColumn: Orders.'Order ID'
+
+relationship 38e9dc5c-c3e4-504d-a0ca-736d108b3fed
+	fromColumn: Returns.'Product ID'
+	toColumn: Products.'Product ID'
+
+relationship 7b46762e-ccad-5516-a86d-f6a61cf72ce1
+	fromColumn: Reviews.'Order ID'
+	toColumn: Orders.'Order ID'
+
+relationship 5c48e47f-6d03-5e09-98cc-521cc9506511
+	fromColumn: Reviews.'Topic ID'
+	toColumn: 'Review Topics'.'Topic ID'
+
+relationship 8c18749a-c009-5698-ab54-df199740ce0e
+	fromColumn: 'Web Sessions'.Date
+	toColumn: Date.Date
+
+relationship 91e0311e-8920-5186-b9fe-25a80f7bda44
+	fromColumn: 'Sales Forecast'.Date
+	toColumn: Date.Date
+
+relationship f7104d3c-c35f-5879-8ee7-14a98e61cc04
+	fromColumn: 'Demand Forecast'.'Week Start'
+	toColumn: Date.Date

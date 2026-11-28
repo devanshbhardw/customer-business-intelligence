@@ -1,0 +1,300 @@
+/// One row per real customer (customer_unique_id) with RFM, K-Means cluster, CLV and churn scores.
+table Customers
+	lineageTag: c036d5f9-dc16-5d88-8a28-5e668e404e23
+
+	/// Customers in the current filter.
+	measure 'Customer Count' = COUNTROWS(Customers)
+		formatString: #,0
+		displayFolder: Customers
+		lineageTag: ffaca313-50be-5501-bc57-f74f2cbf7bed
+
+	/// Predicted revenue from these customers in the next 12 months.
+	measure 'Total CLV 12m' = SUM(Customers[CLV 12m])
+		formatString: \R$ #,0
+		displayFolder: Customers
+		lineageTag: 317de75f-77ec-51a8-b1f9-cf81fa4f7dae
+
+	/// Average predicted 12-month CLV per customer.
+	measure 'Avg CLV 12m' = AVERAGE(Customers[CLV 12m])
+		formatString: \R$ #,0.00
+		displayFolder: Customers
+		lineageTag: 70c27491-4947-5a9b-89a0-747bed921bfb
+
+	/// Average probability the customer is still active.
+	measure 'Avg Prob Alive' = AVERAGE(Customers[Prob Alive])
+		formatString: 0.0%
+		displayFolder: Customers
+		lineageTag: 704a5723-432a-5ec9-a94a-bfc3503c3e6a
+
+	/// Average predicted probability of buying again in 180 days.
+	measure 'Avg Repurchase Probability' = AVERAGE(Customers[Repurchase Probability])
+		formatString: 0.00%
+		displayFolder: Churn
+		lineageTag: bbae90c2-b86d-56d8-b1bd-a719fd515c29
+
+	/// Customers in the High churn-risk band.
+	measure 'High Risk Customers' = CALCULATE(COUNTROWS(Customers), Customers[Risk Band] = "High")
+		formatString: #,0
+		displayFolder: Churn
+		lineageTag: 70eac8ee-686d-5d07-85e7-1ff4a5c587a1
+
+	/// Historical revenue of customers weighted by churn probability.
+	measure 'Total Value at Risk' = SUM(Customers[Value at Risk])
+		formatString: \R$ #,0
+		displayFolder: Churn
+		lineageTag: 58c0b3a5-18fe-53eb-b817-bb1676eadd1b
+
+	column 'Customer Key'
+		dataType: string
+		lineageTag: a44935bf-b744-56fe-add6-e78a610e1ef3
+		summarizeBy: none
+		sourceColumn: Customer Key
+
+		annotation SummarizationSetBy = Automatic
+
+	column City
+		dataType: string
+		lineageTag: 4fba99f5-522d-5992-ab9c-bd203bb6ce10
+		summarizeBy: none
+		sourceColumn: City
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'State Code'
+		dataType: string
+		isHidden
+		lineageTag: d8941308-135f-5153-8afa-b10c8e6c9225
+		summarizeBy: none
+		sourceColumn: State Code
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'First Order Date'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 13be8920-15b4-5934-a3da-b6c17bee5237
+		summarizeBy: none
+		sourceColumn: First Order Date
+
+		annotation SummarizationSetBy = Automatic
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Total Orders'
+		dataType: int64
+		formatString: #,0
+		lineageTag: b806297e-aca4-5a57-be49-4ade84ec16b5
+		summarizeBy: none
+		sourceColumn: Total Orders
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'RFM Segment'
+		dataType: string
+		lineageTag: 7f156786-983f-537c-bb7b-8e0d04302b4a
+		summarizeBy: none
+		sourceColumn: RFM Segment
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'R Score'
+		dataType: int64
+		formatString: #,0
+		lineageTag: c25cf540-203e-53b4-ba37-8398ec78ef02
+		summarizeBy: none
+		sourceColumn: R Score
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'F Score'
+		dataType: int64
+		formatString: #,0
+		lineageTag: 5bba0d19-e632-5c47-bab6-80439d679511
+		summarizeBy: none
+		sourceColumn: F Score
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'M Score'
+		dataType: int64
+		formatString: #,0
+		lineageTag: 5ee0d596-bc35-5804-8413-b8643de93454
+		summarizeBy: none
+		sourceColumn: M Score
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Recency Days'
+		dataType: int64
+		formatString: #,0
+		lineageTag: 3a74b65a-db0c-5250-bb23-4f506042eb46
+		summarizeBy: none
+		sourceColumn: Recency Days
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Lifetime Spend'
+		dataType: double
+		formatString: \R$ #,0.00
+		lineageTag: cf1e6b72-d683-5d91-aa67-58feaab5fb38
+		summarizeBy: none
+		sourceColumn: Lifetime Spend
+
+		annotation SummarizationSetBy = Automatic
+
+	/// K-Means segment (ml.customer_segments).
+	column Cluster
+		dataType: string
+		lineageTag: 69db9516-216e-5460-a287-91617dd01b5b
+		summarizeBy: none
+		sourceColumn: Cluster
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'CLV 6m'
+		dataType: double
+		formatString: \R$ #,0.00
+		lineageTag: 7804321e-6f28-5a9c-8b92-e44415b6aae7
+		summarizeBy: sum
+		sourceColumn: CLV 6m
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Predicted spend in the next 12 months (BG/NBD + Gamma-Gamma).
+	column 'CLV 12m'
+		dataType: double
+		formatString: \R$ #,0.00
+		lineageTag: 21262ffb-5ae0-5aa4-a5e3-93a3ec368579
+		summarizeBy: sum
+		sourceColumn: CLV 12m
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Expected Purchases 12m'
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 0f27ffba-fe52-5530-ba04-5f3ebca53626
+		summarizeBy: sum
+		sourceColumn: Expected Purchases 12m
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Prob Alive'
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 210aa299-2c47-5e4d-bd45-74865e0909e5
+		summarizeBy: none
+		sourceColumn: Prob Alive
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'CLV Tier'
+		dataType: string
+		lineageTag: f8a1a86b-c00e-546c-8576-ac56a83348d0
+		summarizeBy: none
+		sourceColumn: CLV Tier
+		sortByColumn: TierRank
+
+		annotation SummarizationSetBy = Automatic
+
+	column TierRank
+		dataType: int64
+		formatString: #,0
+		isHidden
+		lineageTag: 9c49fea5-107c-52f7-b930-acdfd6a3d06e
+		summarizeBy: none
+		sourceColumn: TierRank
+
+		annotation SummarizationSetBy = Automatic
+
+	/// 1 - probability of buying again within 180 days.
+	column 'Churn Probability'
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 700a7968-fbc1-55ef-9e07-17bb5d80e96e
+		summarizeBy: none
+		sourceColumn: Churn Probability
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Repurchase Probability'
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 75feff2d-2472-58b4-9ec7-bc193615305d
+		summarizeBy: none
+		sourceColumn: Repurchase Probability
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Risk Band'
+		dataType: string
+		lineageTag: 261d0604-fdcc-5961-90d7-954012ce77b2
+		summarizeBy: none
+		sourceColumn: Risk Band
+		sortByColumn: RiskRank
+
+		annotation SummarizationSetBy = Automatic
+
+	column RiskRank
+		dataType: int64
+		formatString: #,0
+		isHidden
+		lineageTag: bb14534f-ea2f-56ce-8fb7-6c4a2faa394e
+		summarizeBy: none
+		sourceColumn: RiskRank
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Churn Reason 1'
+		dataType: string
+		lineageTag: 5e18a6d9-59ed-5f04-8009-ac472c044f69
+		summarizeBy: none
+		sourceColumn: Churn Reason 1
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Churn Reason 2'
+		dataType: string
+		lineageTag: c475643a-4d4e-5c67-886f-4982a4dd6cf9
+		summarizeBy: none
+		sourceColumn: Churn Reason 2
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Churn Reason 3'
+		dataType: string
+		lineageTag: e2b7c393-67ba-5ef7-bb94-fc5812da53e2
+		summarizeBy: none
+		sourceColumn: Churn Reason 3
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Value at Risk'
+		dataType: double
+		formatString: \R$ #,0.00
+		lineageTag: 4e5e8f80-392a-5db1-9555-2c9b3e14534f
+		summarizeBy: sum
+		sourceColumn: Value at Risk
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Recommended Action'
+		dataType: string
+		lineageTag: 1b26ff0d-0a5f-5bf0-ad46-0c0d6021a1ed
+		summarizeBy: none
+		sourceColumn: Recommended Action
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Customers = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(Text.TrimEnd(DataFolder, "\") & "\customers.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Blanks = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, {"Customer Key", "City", "State Code", "First Order Date", "Total Orders", "RFM Segment", "R Score", "F Score", "M Score", "Recency Days", "Lifetime Spend", "Cluster", "CLV 6m", "CLV 12m", "Expected Purchases 12m", "Prob Alive", "CLV Tier", "TierRank", "Churn Probability", "Repurchase Probability", "Risk Band", "RiskRank", "Churn Reason 1", "Churn Reason 2", "Churn Reason 3", "Value at Risk", "Recommended Action"}),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"Customer Key", type text}, {"City", type text}, {"State Code", type text}, {"First Order Date", type date}, {"Total Orders", Int64.Type}, {"RFM Segment", type text}, {"R Score", Int64.Type}, {"F Score", Int64.Type}, {"M Score", Int64.Type}, {"Recency Days", Int64.Type}, {"Lifetime Spend", type number}, {"Cluster", type text}, {"CLV 6m", type number}, {"CLV 12m", type number}, {"Expected Purchases 12m", type number}, {"Prob Alive", type number}, {"CLV Tier", type text}, {"TierRank", Int64.Type}, {"Churn Probability", type number}, {"Repurchase Probability", type number}, {"Risk Band", type text}, {"RiskRank", Int64.Type}, {"Churn Reason 1", type text}, {"Churn Reason 2", type text}, {"Churn Reason 3", type text}, {"Value at Risk", type number}, {"Recommended Action", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+	annotation PBI_NavigationStepName = Navigation

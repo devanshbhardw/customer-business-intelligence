@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.2.0/schema.json",
+  "name": "d81b65251581f168f84c",
+  "position": {
+    "x": 1020,
+    "y": 80,
+    "z": 6000,
+    "height": 92,
+    "width": 238,
+    "tabOrder": 6000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Customers"
+                    }
+                  },
+                  "Property": "Avg Prob Alive"
+                }
+              },
+              "queryRef": "Customers.Avg Prob Alive",
+              "nativeQueryRef": "Avg Prob Alive"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

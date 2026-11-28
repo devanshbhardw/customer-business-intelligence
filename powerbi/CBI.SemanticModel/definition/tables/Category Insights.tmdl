@@ -1,0 +1,93 @@
+/// AI (Gemini) review summaries for the 15 largest categories. Not related to other tables.
+table 'Category Insights'
+	lineageTag: 49264a45-055d-546b-a5c9-f80575251aad
+
+	column Category
+		dataType: string
+		lineageTag: 378bd290-a311-5c5e-800c-a49c865f085e
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = Automatic
+
+	column Reviews
+		dataType: int64
+		formatString: #,0
+		lineageTag: 862c1636-a91e-5ea3-8c6f-571c5f095c3f
+		summarizeBy: none
+		sourceColumn: Reviews
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Avg Stars'
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 6d8d79ed-50d7-5788-b303-b089fe3007fe
+		summarizeBy: none
+		sourceColumn: Avg Stars
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Negative Share'
+		dataType: double
+		formatString: 0.0%
+		lineageTag: b71faa08-977b-5cf2-8bd3-c87929195f2a
+		summarizeBy: none
+		sourceColumn: Negative Share
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Positive Share'
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 8a4a218c-4066-5e91-8bc1-e14c1c0ef78f
+		summarizeBy: none
+		sourceColumn: Positive Share
+
+		annotation SummarizationSetBy = Automatic
+
+	column Summary
+		dataType: string
+		lineageTag: be7cfd5a-309b-5fa3-93dc-9520acb272c5
+		summarizeBy: none
+		sourceColumn: Summary
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Top Issues'
+		dataType: string
+		lineageTag: 301f121b-394d-5d05-bb08-6ba389553f05
+		summarizeBy: none
+		sourceColumn: Top Issues
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'What Customers Like'
+		dataType: string
+		lineageTag: 96dc2b0b-40b5-57b2-a950-4ea4cb14a50f
+		summarizeBy: none
+		sourceColumn: What Customers Like
+
+		annotation SummarizationSetBy = Automatic
+
+	column Recommendation
+		dataType: string
+		lineageTag: dbc49780-6da2-5de3-a86e-5b95c3046dc7
+		summarizeBy: none
+		sourceColumn: Recommendation
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Category Insights' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(Text.TrimEnd(DataFolder, "\") & "\category_insights.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Blanks = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, {"Category", "Reviews", "Avg Stars", "Negative Share", "Positive Share", "Summary", "Top Issues", "What Customers Like", "Recommendation"}),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"Category", type text}, {"Reviews", Int64.Type}, {"Avg Stars", type number}, {"Negative Share", type number}, {"Positive Share", type number}, {"Summary", type text}, {"Top Issues", type text}, {"What Customers Like", type text}, {"Recommendation", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+	annotation PBI_NavigationStepName = Navigation

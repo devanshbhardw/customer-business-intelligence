@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.2.0/schema.json",
+  "name": "640ad24ce8eaf393ce91",
+  "position": {
+    "x": 1020,
+    "y": 80,
+    "z": 7000,
+    "height": 92,
+    "width": 238,
+    "tabOrder": 7000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Reviews"
+                    }
+                  },
+                  "Property": "Sentiment/Stars Agreement %"
+                }
+              },
+              "queryRef": "Reviews.Sentiment/Stars Agreement %",
+              "nativeQueryRef": "Sentiment/Stars Agreement %"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

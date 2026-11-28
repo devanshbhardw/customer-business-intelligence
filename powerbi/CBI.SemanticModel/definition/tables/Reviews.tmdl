@@ -1,0 +1,158 @@
+/// Reviews of completed orders with AI sentiment and complaint/praise topic.
+table Reviews
+	lineageTag: cfd7910e-433c-5387-bd5e-95fdcb5484c4
+
+	/// Number of reviews.
+	measure 'Review Count' = COUNTROWS(Reviews)
+		formatString: #,0
+		displayFolder: Reviews
+		lineageTag: 4087b518-14fa-5872-b130-152fa121fdce
+
+	/// Reviews with a written comment.
+	measure 'Text Reviews' = CALCULATE(COUNTROWS(Reviews), Reviews[Has Text] = TRUE())
+		formatString: #,0
+		displayFolder: Reviews
+		lineageTag: 5cad7812-2f96-5707-9548-698fe58490eb
+
+	/// Share of reviews with positive sentiment.
+	measure 'Positive %' = DIVIDE(CALCULATE(COUNTROWS(Reviews), Reviews[Sentiment] = "positive"), [Review Count])
+		formatString: 0.0%
+		displayFolder: Reviews
+		lineageTag: 98eaa221-e392-516d-8b14-205d6f63e99a
+
+	/// Share of reviews with negative sentiment.
+	measure 'Negative %' = DIVIDE(CALCULATE(COUNTROWS(Reviews), Reviews[Sentiment] = "negative"), [Review Count])
+		formatString: 0.0%
+		displayFolder: Reviews
+		lineageTag: 3038b027-4e2f-530c-a726-9306d32b5723
+
+	/// Average star rating of the reviews.
+	measure 'Avg Review Stars' = AVERAGE(Reviews[Stars])
+		formatString: 0.00
+		displayFolder: Reviews
+		lineageTag: 3d9d03dd-15c0-5c1b-abf4-ba85e72f9718
+
+	/// How often the text sentiment model agrees with the star rating (text reviews only).
+	measure 'Sentiment/Stars Agreement %' = DIVIDE(CALCULATE(COUNTROWS(Reviews), Reviews[Text Agrees With Stars] = TRUE(), Reviews[Sentiment Source] = "model"), CALCULATE(COUNTROWS(Reviews), Reviews[Sentiment Source] = "model"))
+		formatString: 0.0%
+		displayFolder: Reviews
+		lineageTag: d913eee2-cc42-5a8e-b873-90ccca4d9ceb
+
+	column 'Review ID'
+		dataType: string
+		lineageTag: 288050f5-0519-5b22-9f40-fd8fe287c6b7
+		summarizeBy: none
+		sourceColumn: Review ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Order ID'
+		dataType: string
+		isHidden
+		lineageTag: 119f2446-2a75-50f3-895e-47a886a219e2
+		summarizeBy: none
+		sourceColumn: Order ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Stars
+		dataType: int64
+		formatString: #,0
+		lineageTag: c4819f2b-5b3a-58e5-b33f-a853eba112fa
+		summarizeBy: none
+		sourceColumn: Stars
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Has Text'
+		dataType: boolean
+		lineageTag: dc9e70ae-e850-55bb-9ed9-f2cba6e248fc
+		summarizeBy: none
+		sourceColumn: Has Text
+
+		annotation SummarizationSetBy = Automatic
+
+	column Sentiment
+		dataType: string
+		lineageTag: 5311164e-508d-5595-81bd-531a1d163166
+		summarizeBy: none
+		sourceColumn: Sentiment
+
+		annotation SummarizationSetBy = Automatic
+
+	/// -1 (negative) .. +1 (positive).
+	column 'Sentiment Score'
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 00535161-3794-5d20-b7ff-fb2c348b4beb
+		summarizeBy: none
+		sourceColumn: Sentiment Score
+
+		annotation SummarizationSetBy = Automatic
+
+	/// 'text_model' = XLM-RoBERTa + classifier tuned on our reviews, 'stars' = no text, derived from the rating.
+	column 'Sentiment Source'
+		dataType: string
+		lineageTag: ac9413e3-864e-5273-87fd-62d68fe1e9d3
+		summarizeBy: none
+		sourceColumn: Sentiment Source
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Text Agrees With Stars'
+		dataType: boolean
+		lineageTag: 22e6501a-ac7f-53c4-b9e6-65eae3127670
+		summarizeBy: none
+		sourceColumn: Text Agrees With Stars
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Topic ID'
+		dataType: string
+		isHidden
+		lineageTag: 190227dd-26cb-5d24-8996-e405d572a045
+		summarizeBy: none
+		sourceColumn: Topic ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Review Date'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: d135b940-0d9d-5d0e-b18b-0c784500e8d8
+		summarizeBy: none
+		sourceColumn: Review Date
+
+		annotation SummarizationSetBy = Automatic
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Title
+		dataType: string
+		lineageTag: fcc5b1ba-6860-57cf-bc86-24bfdd65e9a9
+		summarizeBy: none
+		sourceColumn: Title
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Original Portuguese text (first 500 characters).
+	column Comment
+		dataType: string
+		lineageTag: 90cc2eb1-4259-5880-b874-5a0baff6915e
+		summarizeBy: none
+		sourceColumn: Comment
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Reviews = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(Text.TrimEnd(DataFolder, "\") & "\reviews.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Blanks = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, {"Review ID", "Order ID", "Stars", "Has Text", "Sentiment", "Sentiment Score", "Sentiment Source", "Text Agrees With Stars", "Topic ID", "Review Date", "Title", "Comment"}),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"Review ID", type text}, {"Order ID", type text}, {"Stars", Int64.Type}, {"Has Text", type logical}, {"Sentiment", type text}, {"Sentiment Score", type number}, {"Sentiment Source", type text}, {"Text Agrees With Stars", type logical}, {"Topic ID", type text}, {"Review Date", type date}, {"Title", type text}, {"Comment", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+	annotation PBI_NavigationStepName = Navigation

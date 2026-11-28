@@ -1,0 +1,116 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.2.0/schema.json",
+  "name": "fe02238d68bdf209a216",
+  "position": {
+    "x": 20,
+    "y": 498,
+    "z": 10000,
+    "height": 214,
+    "width": 1240,
+    "tabOrder": 10000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Category Insights"
+                    }
+                  },
+                  "Property": "Category"
+                }
+              },
+              "queryRef": "Category Insights.Category",
+              "nativeQueryRef": "Category"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Category Insights"
+                    }
+                  },
+                  "Property": "Avg Stars"
+                }
+              },
+              "queryRef": "Category Insights.Avg Stars",
+              "nativeQueryRef": "Avg Stars"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Category Insights"
+                    }
+                  },
+                  "Property": "Negative Share"
+                }
+              },
+              "queryRef": "Category Insights.Negative Share",
+              "nativeQueryRef": "Negative Share"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Category Insights"
+                    }
+                  },
+                  "Property": "Top Issues"
+                }
+              },
+              "queryRef": "Category Insights.Top Issues",
+              "nativeQueryRef": "Top Issues"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Category Insights"
+                    }
+                  },
+                  "Property": "Recommendation"
+                }
+              },
+              "queryRef": "Category Insights.Recommendation",
+              "nativeQueryRef": "Recommendation"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'What customers say per category (AI summary)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

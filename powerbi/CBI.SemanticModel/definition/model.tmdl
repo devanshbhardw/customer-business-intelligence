@@ -1,0 +1,34 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["DataFolder", "Date", "Regions", "Customers", "Segment Profiles", "Products", "Sellers", "Orders", "Order Items", "Payments", "Returns", "Reviews", "Review Topics", "Category Insights", "Web Sessions", "Sales Forecast", "Monthly Forecast", "Demand Forecast", "Product Demand", "Churn Deciles", "Churn Drivers", "Trending Products", "Model Metrics"]
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+ref table Date
+ref table Regions
+ref table Customers
+ref table 'Segment Profiles'
+ref table Products
+ref table Sellers
+ref table Orders
+ref table 'Order Items'
+ref table Payments
+ref table Returns
+ref table Reviews
+ref table 'Review Topics'
+ref table 'Category Insights'
+ref table 'Web Sessions'
+ref table 'Sales Forecast'
+ref table 'Monthly Forecast'
+ref table 'Demand Forecast'
+ref table 'Product Demand'
+ref table 'Churn Deciles'
+ref table 'Churn Drivers'
+ref table 'Trending Products'
+ref table 'Model Metrics'

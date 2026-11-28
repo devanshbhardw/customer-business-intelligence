@@ -1,0 +1,152 @@
+/// Calendar 2016-08-01 .. 2018-12-31 (marked as date table). Brazilian holidays included.
+table Date
+	lineageTag: 0949ddab-012c-5927-98ff-b53c774ba90a
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: yyyy-mm-dd
+		lineageTag: 71073957-648d-5fea-b2a6-16b9f3aeecfe
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = Automatic
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 80e99d19-db81-55af-bb30-1098c4a7901e
+		summarizeBy: none
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quarter
+		dataType: string
+		lineageTag: ba995c57-5936-5c67-aa89-ea8205835a0b
+		summarizeBy: none
+		sourceColumn: Quarter
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthNo
+		dataType: int64
+		formatString: #,0
+		isHidden
+		lineageTag: c17a4e2b-55e4-5794-a4fa-8028599f5a7d
+		summarizeBy: none
+		sourceColumn: MonthNo
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month
+		dataType: string
+		lineageTag: c4850de6-d704-5672-8e04-45495483237e
+		summarizeBy: none
+		sourceColumn: Month
+		sortByColumn: MonthNo
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Year Month'
+		dataType: string
+		lineageTag: 0d2a7b7a-5ae6-5b22-9577-7b21143d1dbe
+		summarizeBy: none
+		sourceColumn: Year Month
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Start'
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: c1801271-1751-5a90-b3bf-a61b939e2930
+		summarizeBy: none
+		sourceColumn: Month Start
+
+		annotation SummarizationSetBy = Automatic
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Week of Year'
+		dataType: int64
+		formatString: #,0
+		lineageTag: 07c1eaa7-aeb0-5bcc-a419-6e0d616b5f37
+		summarizeBy: none
+		sourceColumn: Week of Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column WeekdayNo
+		dataType: int64
+		formatString: #,0
+		isHidden
+		lineageTag: b640180b-95b5-5161-a4d6-5f0af59db381
+		summarizeBy: none
+		sourceColumn: WeekdayNo
+
+		annotation SummarizationSetBy = Automatic
+
+	column Weekday
+		dataType: string
+		lineageTag: 35bfe953-92ba-5e9b-a8d1-ddc2cbda31fb
+		summarizeBy: none
+		sourceColumn: Weekday
+		sortByColumn: WeekdayNo
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Is Weekend'
+		dataType: boolean
+		lineageTag: f4be1716-d016-55ce-9399-c692fb627ce7
+		summarizeBy: none
+		sourceColumn: Is Weekend
+
+		annotation SummarizationSetBy = Automatic
+
+	column Holiday
+		dataType: string
+		lineageTag: 31e24bed-12c1-5c45-abed-106e5e271ada
+		summarizeBy: none
+		sourceColumn: Holiday
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Is Holiday'
+		dataType: boolean
+		lineageTag: acdd5150-57f6-5981-8917-b35e4856e0dd
+		summarizeBy: none
+		sourceColumn: Is Holiday
+
+		annotation SummarizationSetBy = Automatic
+
+	/// FALSE for Aug 2018 and later (data ends 2018-08-21).
+	column 'Is Complete Month'
+		dataType: boolean
+		lineageTag: 03565ee3-7a26-5681-aad2-45306136df73
+		summarizeBy: none
+		sourceColumn: Is Complete Month
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'In Analysis Period'
+		dataType: boolean
+		lineageTag: 29687f1d-d704-526e-99ba-f8c64d4062de
+		summarizeBy: none
+		sourceColumn: In Analysis Period
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Date = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(Text.TrimEnd(DataFolder, "\") & "\date.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Blanks = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, {"Date", "Year", "Quarter", "MonthNo", "Month", "Year Month", "Month Start", "Week of Year", "WeekdayNo", "Weekday", "Is Weekend", "Holiday", "Is Holiday", "Is Complete Month", "In Analysis Period"}),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"Date", type date}, {"Year", Int64.Type}, {"Quarter", type text}, {"MonthNo", Int64.Type}, {"Month", type text}, {"Year Month", type text}, {"Month Start", type date}, {"Week of Year", Int64.Type}, {"WeekdayNo", Int64.Type}, {"Weekday", type text}, {"Is Weekend", type logical}, {"Holiday", type text}, {"Is Holiday", type logical}, {"Is Complete Month", type logical}, {"In Analysis Period", type logical}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+	annotation PBI_NavigationStepName = Navigation

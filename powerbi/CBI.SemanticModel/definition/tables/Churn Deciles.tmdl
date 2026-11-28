@@ -1,0 +1,80 @@
+/// Churn model test (snapshot 2018-03-01): decile 1 = customers the model ranks most likely to return.
+table 'Churn Deciles'
+	lineageTag: a598bc98-3a21-5021-8825-a146c7ad4d87
+
+	column Decile
+		dataType: int64
+		formatString: #,0
+		lineageTag: d85835c9-c418-502b-b6c6-b2fcd485c5d1
+		summarizeBy: none
+		sourceColumn: Decile
+
+		annotation SummarizationSetBy = Automatic
+
+	column Customers
+		dataType: int64
+		formatString: #,0
+		lineageTag: 9df8291b-2e12-5fbd-9de7-e3d64f4db5e3
+		summarizeBy: none
+		sourceColumn: Customers
+
+		annotation SummarizationSetBy = Automatic
+
+	column Returned
+		dataType: int64
+		formatString: #,0
+		lineageTag: 3e3fd4c7-4f69-5ceb-ada3-ccd224da29c1
+		summarizeBy: none
+		sourceColumn: Returned
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Actual Repurchase Rate'
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 0853d4b3-866a-5c59-af8d-d3134723b5c3
+		summarizeBy: none
+		sourceColumn: Actual Repurchase Rate
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Predicted Repurchase Rate'
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 490eeffe-fbb5-5edb-ab70-24dd373411f1
+		summarizeBy: none
+		sourceColumn: Predicted Repurchase Rate
+
+		annotation SummarizationSetBy = Automatic
+
+	column Lift
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 2db4892f-e1af-5f45-bfbb-6701f452a975
+		summarizeBy: none
+		sourceColumn: Lift
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Cumulative Capture'
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 1ac8654e-a5eb-560d-972d-7c9f40743372
+		summarizeBy: none
+		sourceColumn: Cumulative Capture
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Churn Deciles' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(Text.TrimEnd(DataFolder, "\") & "\churn_deciles.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Blanks = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, {"Decile", "Customers", "Returned", "Actual Repurchase Rate", "Predicted Repurchase Rate", "Lift", "Cumulative Capture"}),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"Decile", Int64.Type}, {"Customers", Int64.Type}, {"Returned", Int64.Type}, {"Actual Repurchase Rate", type number}, {"Predicted Repurchase Rate", type number}, {"Lift", type number}, {"Cumulative Capture", type number}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+	annotation PBI_NavigationStepName = Navigation

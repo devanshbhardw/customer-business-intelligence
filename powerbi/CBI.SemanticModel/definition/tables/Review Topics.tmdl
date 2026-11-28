@@ -1,0 +1,108 @@
+/// 15 complaint/praise themes found by clustering review text (labels written by Gemini).
+table 'Review Topics'
+	lineageTag: b40c0ed2-c1c3-5389-8b25-9e6948863534
+
+	column 'Topic ID'
+		dataType: string
+		lineageTag: c341fb55-ae8f-5205-9aea-dd8c2826140c
+		summarizeBy: none
+		sourceColumn: Topic ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Polarity
+		dataType: string
+		lineageTag: 1e4343e0-9478-5203-b401-d44d13a08d33
+		summarizeBy: none
+		sourceColumn: Polarity
+
+		annotation SummarizationSetBy = Automatic
+
+	column Topic
+		dataType: string
+		lineageTag: ea384e21-75ec-5546-9904-db9d32f34ea8
+		summarizeBy: none
+		sourceColumn: Topic
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Topic Description'
+		dataType: string
+		lineageTag: 26db933d-a586-5380-bd6d-22a9d52ed89b
+		summarizeBy: none
+		sourceColumn: Topic Description
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Root Cause'
+		dataType: string
+		lineageTag: 04612f13-945d-5f83-bb33-2398cf36bae1
+		summarizeBy: none
+		sourceColumn: Root Cause
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Topic Action'
+		dataType: string
+		lineageTag: 528f148c-5472-502e-85e4-1e78574c734a
+		summarizeBy: none
+		sourceColumn: Topic Action
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Share of Polarity'
+		dataType: double
+		formatString: 0.0%
+		lineageTag: efee9e13-71ac-5064-af5c-cd3dc35bc48c
+		summarizeBy: none
+		sourceColumn: Share of Polarity
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Topic Avg Stars'
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 0c4d010b-47b5-5458-b2f6-9d2e79b60fdd
+		summarizeBy: none
+		sourceColumn: Topic Avg Stars
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Topic Late Share'
+		dataType: double
+		formatString: 0.0%
+		lineageTag: b314c76a-9c8c-5a3d-ba54-4435a68dc6af
+		summarizeBy: none
+		sourceColumn: Topic Late Share
+
+		annotation SummarizationSetBy = Automatic
+
+	column Keywords
+		dataType: string
+		lineageTag: d77e1ad3-b17f-5007-9cae-867d9822f882
+		summarizeBy: none
+		sourceColumn: Keywords
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Examples (EN)'
+		dataType: string
+		lineageTag: 9bebf294-6cca-5750-819c-d7f680d5c3e2
+		summarizeBy: none
+		sourceColumn: Examples (EN)
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Review Topics' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(Text.TrimEnd(DataFolder, "\") & "\review_topics.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Blanks = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, {"Topic ID", "Polarity", "Topic", "Topic Description", "Root Cause", "Topic Action", "Share of Polarity", "Topic Avg Stars", "Topic Late Share", "Keywords", "Examples (EN)"}),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"Topic ID", type text}, {"Polarity", type text}, {"Topic", type text}, {"Topic Description", type text}, {"Root Cause", type text}, {"Topic Action", type text}, {"Share of Polarity", type number}, {"Topic Avg Stars", type number}, {"Topic Late Share", type number}, {"Keywords", type text}, {"Examples (EN)", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+	annotation PBI_NavigationStepName = Navigation

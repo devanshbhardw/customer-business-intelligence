@@ -1,0 +1,42 @@
+/// Average absolute SHAP contribution of each feature to the churn model.
+table 'Churn Drivers'
+	lineageTag: 5889da16-57cd-5e56-8f00-adf293633ed8
+
+	column Feature
+		dataType: string
+		lineageTag: 8ef6d147-0114-5784-9c94-9183aaed51c3
+		summarizeBy: none
+		sourceColumn: Feature
+
+		annotation SummarizationSetBy = Automatic
+
+	column Importance
+		dataType: double
+		formatString: 0.000
+		lineageTag: 3ebb5f4c-9df0-5198-a2de-0e5f10bd378a
+		summarizeBy: none
+		sourceColumn: Importance
+
+		annotation SummarizationSetBy = Automatic
+
+	column Direction
+		dataType: string
+		lineageTag: d1e2888c-3c6e-547d-bf20-a00a004d44c6
+		summarizeBy: none
+		sourceColumn: Direction
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Churn Drivers' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(Text.TrimEnd(DataFolder, "\") & "\churn_drivers.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Blanks = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, {"Feature", "Importance", "Direction"}),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"Feature", type text}, {"Importance", type number}, {"Direction", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+	annotation PBI_NavigationStepName = Navigation

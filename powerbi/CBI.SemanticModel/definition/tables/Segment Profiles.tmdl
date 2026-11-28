@@ -1,0 +1,114 @@
+/// Profile of each K-Means customer segment (7 clusters).
+table 'Segment Profiles'
+	lineageTag: 764b43af-8102-5acd-bc81-d07a6f803223
+
+	column Cluster
+		dataType: string
+		lineageTag: 9d0fff22-036a-5f0b-b334-351c3d2d1463
+		summarizeBy: none
+		sourceColumn: Cluster
+
+		annotation SummarizationSetBy = Automatic
+
+	column Customers
+		dataType: int64
+		formatString: #,0
+		lineageTag: 7b27e681-d6bf-5473-bf49-e69bff854b36
+		summarizeBy: none
+		sourceColumn: Customers
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Share of Customers'
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 850e66fe-a0c1-5df6-8932-cc04bd9a86f6
+		summarizeBy: none
+		sourceColumn: Share of Customers
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Share of Revenue'
+		dataType: double
+		formatString: 0.0%
+		lineageTag: f3492cd2-0ba9-586e-a535-14893c06adeb
+		summarizeBy: none
+		sourceColumn: Share of Revenue
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Avg Recency Days'
+		dataType: double
+		formatString: 0
+		lineageTag: 88efe241-2f40-573e-86d8-1258f3473140
+		summarizeBy: none
+		sourceColumn: Avg Recency Days
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Avg Orders'
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 77ae68f9-2a43-5330-ab22-d7ece66444f9
+		summarizeBy: none
+		sourceColumn: Avg Orders
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Avg Spend'
+		dataType: double
+		formatString: \R$ #,0.00
+		lineageTag: c04facfc-0823-5069-855b-3b3ccb9ce245
+		summarizeBy: none
+		sourceColumn: Avg Spend
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Avg Review'
+		dataType: double
+		formatString: #,0.00
+		lineageTag: fd66e5bf-8492-54f6-b0cc-d83d294cc08a
+		summarizeBy: none
+		sourceColumn: Avg Review
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Late Delivery Share'
+		dataType: double
+		formatString: 0.0%
+		lineageTag: c87de51a-121a-5225-a75a-9b402c4e803c
+		summarizeBy: none
+		sourceColumn: Late Delivery Share
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Avg Installments'
+		dataType: double
+		formatString: 0.0
+		lineageTag: 9cc2586d-b0f6-5ae7-8f3b-616a28dc407e
+		summarizeBy: none
+		sourceColumn: Avg Installments
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Recommended Action'
+		dataType: string
+		lineageTag: a375e2a7-6e6f-5c02-bef7-c4bf1624d4e9
+		summarizeBy: none
+		sourceColumn: Recommended Action
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Segment Profiles' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(Text.TrimEnd(DataFolder, "\") & "\segment_profiles.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Blanks = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, {"Cluster", "Customers", "Share of Customers", "Share of Revenue", "Avg Recency Days", "Avg Orders", "Avg Spend", "Avg Review", "Late Delivery Share", "Avg Installments", "Recommended Action"}),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"Cluster", type text}, {"Customers", Int64.Type}, {"Share of Customers", type number}, {"Share of Revenue", type number}, {"Avg Recency Days", type number}, {"Avg Orders", type number}, {"Avg Spend", type number}, {"Avg Review", type number}, {"Late Delivery Share", type number}, {"Avg Installments", type number}, {"Recommended Action", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+	annotation PBI_NavigationStepName = Navigation
